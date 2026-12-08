@@ -127,11 +127,13 @@ namespace NetworkTankArena::LocalTank
 	
 	bool TryCalculateSnapshotInterpolation(const TArray<FTankSnapshot>& Buffer, float RenderTime, FVector& OutLocation, FRotator& OutRotation)
 	{
+		// guarantees that there are at least two elements in the buffer
 		if (Buffer.Num() < 2) { return false; }
-
+		
 		int32 IndexAfter = -1;
 		for (int32 i = 0; i < Buffer.Num(); i++)
 		{
+			// set the value of IndexAfter to what i is when the Buffer Timestamp exceeds the RenderTime. (RenderTime is GetWorld()->GetTimeSeconds() - InterpDelay) 
 			if (Buffer[i].Timestamp > RenderTime)
 			{
 				IndexAfter = i;
@@ -139,23 +141,26 @@ namespace NetworkTankArena::LocalTank
 			}
 		}
 
+		// guarantees that IndexAfter is at least 1, so no out of bounds errors
 		if (IndexAfter > 0)
 		{
-			const FTankSnapshot& SnapshotBefore = Buffer[IndexAfter - 1];
-			const FTankSnapshot& SnapshotAfter = Buffer[IndexAfter];
+			//
+			const FTankSnapshot& SnapshotBefore = Buffer[IndexAfter - 1]; // 0, not always 0, but it's guaranteed to always be at least 0
+			const FTankSnapshot& SnapshotAfter = Buffer[IndexAfter]; // 1, not always 1, but it's guaranteed to always be at least 1
 
-			const float TimeDifference = SnapshotAfter.Timestamp - SnapshotBefore.Timestamp;
+			const float TimeDifference = SnapshotAfter.Timestamp - SnapshotBefore.Timestamp; // Get time between Before and After
 			
-			if (TimeDifference <= UE_KINDA_SMALL_NUMBER)
+			if (TimeDifference <= UE_KINDA_SMALL_NUMBER) // Division by zero guard. (If the TimeDifference is very small, then we can set the Location & Rotation values and return early)
 			{
 				OutLocation = SnapshotAfter.Location;
 				OutRotation = SnapshotAfter.Rotation;
 				return true;
 			}
-			
+
+			// calculate into a ratio between 0.0 and 1.0 for the lerp and slerp
 			const float Alpha = (RenderTime - SnapshotBefore.Timestamp) / TimeDifference;
 
-			
+			// yaay, interpolation
 			OutLocation = FMath::Lerp(SnapshotBefore.Location, SnapshotAfter.Location, Alpha);
 			OutRotation = FQuat::Slerp(SnapshotBefore.Rotation.Quaternion(), SnapshotAfter.Rotation.Quaternion(), Alpha).Rotator();
 			return true;

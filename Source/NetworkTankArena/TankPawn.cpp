@@ -17,7 +17,7 @@ ATankPawn::ATankPawn()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PrePhysics;
 	bReplicates = true;
-	SetReplicatingMovement(false);
+	SetReplicatingMovement(true);
 	SetNetUpdateFrequency(20.f);
 	SetMinNetUpdateFrequency(20.f);
 	AutoPossessAI = EAutoPossessAI::Disabled;
@@ -284,7 +284,7 @@ void ATankPawn::OnRep_ServerSnapshot()
 	FTankSnapshot NewSnapshot = ServerSnapshot; // Get the ServerSnapshot (FTankSnapshot)
 	NewSnapshot.Timestamp = GetWorld()->GetTimeSeconds(); // Update Timestamp to the current time in seconds
 
-	// Is the SnapshotBuffer not empy & the difference between the current Timestamp and the one added first more than 0.2f?
+	// Is the SnapshotBuffer not empy & the difference between the current Timestamp and the one added last more than 0.2f?
 	if (SnapshotBuffer.Num() > 0 && (NewSnapshot.Timestamp - SnapshotBuffer.Last().Timestamp) > 0.2f)
 	{
 	 	
