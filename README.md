@@ -23,7 +23,6 @@ I've improved upon the tank's jittering by implementing interpolation, which smo
 ## What I Changed/Improved/Implemented
 - Added `FTankSnapshot` which is a struct that contains, position, rotation, timestamp & turret rotation (`TankSnapShot.h`).
 - Added `OnRep_ServerSnapshot()` (`TankPawn.h/cpp`).
-- Disabled default movement replication. (`SetReplicateMovement(false)` and unchecked **Replicate Movement** on `BP_Tank`) This was something I just tested out and decided to have it stay, since it worked fine.
 - Added snapshot buffering in `ATankPawn::OnRep_ServerSnapshot` using `GetWorld()->GetTimeSeconds()` for `Timestamp`, including a `WakeUpSnapshot` when the gap behind the last buffered snapshot exceeds 0.2 seconds.
 - In the Tick method inside TankPawn.cpp, I added `ROLE_SimulatedProxy` snapshot interpolation for the client side using `RenderTime`, with buffer pruning (removing old & already used snapshots, so that the array `SnapshotBuffer` does not grow indefinitely/infinitely in memory with `SnapshotBuffer.RemoveAt(0);`).
 - Implemented `TryCalculateSnapshotInterpolation`:
@@ -49,6 +48,7 @@ I also have videos for these.
 ## At least one networking/synchronization problem you encountered and how you diagnosed it
 1. I believe I noticed the tank moving slightly on the client-side after I moved it on the server-side when I added a lot of `InterpDelay`, and then proceeded to move as expected after that slight 'movement'. I tried experimenting by removing `SetReplicateMovement(false);`, but I don't think that fixed it. I'm actually not 100% sure what caused it. This is a bit nitpicky, though.
 2. The main networking problem I got hung up on before my improvement was the fact that the client-side tank was jittering a lot. I diagnosed it by observing the client-side tank, and decided to implement interpolation to smooth the movement out.
+3. The delay, but this feels like it's inevitable because interpolation is meant to cause a delay to smoothen out the movement.
 
 ## The networking improvement or optimization you made, including why you chose it
 I implemented interpolation, and I chose to do it because I thought it was interesting, but also because the client-side tank jittering so much was unacceptable. I needed it to be smooth.
