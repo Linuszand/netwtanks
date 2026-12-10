@@ -24,7 +24,13 @@ I've improved upon the tank's jittering by implementing interpolation, which smo
 - Added `FTankSnapshot` which is a struct that contains, position, rotation, timestamp & turret rotation (`TankSnapShot.h`).
 - Added `OnRep_ServerSnapshot()` (`TankPawn.h/cpp`).
 - Added snapshot buffering in `ATankPawn::OnRep_ServerSnapshot` using `GetWorld()->GetTimeSeconds()` for `Timestamp`, including a `WakeUpSnapshot` when the gap behind the last buffered snapshot exceeds 0.2 seconds.
-- In the Tick method inside TankPawn.cpp, I added `ROLE_SimulatedProxy` snapshot interpolation for the client side using `RenderTime`, with buffer pruning (removing old & already used snapshots, so that the array `SnapshotBuffer` does not grow indefinitely/infinitely in memory with `SnapshotBuffer.RemoveAt(0);`).
+- In the Tick method inside TankPawn.cpp, I added `ROLE_SimulatedProxy`. It does five things:
+1. Sets a `RenderTime` which is just the current time in seconds (`GetWorld()->GetTimeSeconds()`) minus an `InterpDelay`.
+2. Declares two variables `TargetLoc` and `TargetRot` to be used for Location and Rotation.
+3. It calls the `TryCalculateSnapshotInterpolation(SnapshotBuffer, RenderTime, TargetLoc, TargetRot)`), and if it succeeds, we set the actors location and rotation using `SetActorLocationAndRotation(TargetLoc, TargetRot);`.
+4. Removes old & already used snapshots, so that the array `SnapshotBuffer` does not grow indefinitely/infinitely in memory with `SnapshotBuffer.RemoveAt(0);`.
+5. If `TryCalculateSnapshotInterpolation` fails, then we have a fallback, first checking if we have any snapshots in the buffer, and then checking if `RenderTime > SnapshotBuffer.Last().Timestamp`. If RenderTime has gone past the Timestamp, then we `SetActorLocationAndRotation` again, but with `SmoothLoc` and `SmoothRot`. They are just two variables with values calculated from `VInterpTo` & `Slerp`. 
+
 - Implemented `TryCalculateSnapshotInterpolation`:
 1. Return `false` early if `Buffer.Num() < 2`, making sure there are always at least two snapshot in `TArray<FTankSnapshot>` buffer.
 2. Get `IndexAfter` when `Buffer[i].Timestamp > RenderTime`
