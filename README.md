@@ -1,7 +1,7 @@
 # Network Tank Arena
 ## Summary
 ### Interpolation
-I've improved upon the tank's jittering by implementing interpolation, which smooths out the tank's movement by interpolating both position & rotation between two snapshot points, but which, regrettably introduces delay.
+I've improved upon the tank's jittering by implementing interpolation, which smooths out the tank's movement by interpolating both position & rotation between two snapshot points, but which regrettably introduces delay.
 ## How to Run
 ### Via Github
 1. Clone from github using whatever method you want.
